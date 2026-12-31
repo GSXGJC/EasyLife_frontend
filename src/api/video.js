@@ -8,7 +8,7 @@
  *       → Result<VideoVO>
  *
  * VideoVO 字段（与后端约定一致）：
- *   videoId / title / cover / videoUrl / duration / playCount /
+ *   videoId / title / cover / videoUrl / status / duration / playCount /
  *   likeCount / commentCount / coinCount / collectCount /
  *   category / createTime / userId / upName / upAvatar
  */

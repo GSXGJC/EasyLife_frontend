@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import BaseIcon from '@/components/common/BaseIcon.vue'
 import { formatCount, formatDuration, formatDate } from '@/utils/format.js'
@@ -8,14 +9,16 @@ const props = defineProps({
 })
 
 const router = useRouter()
+const statusLabel = computed(() => ({ 1: '压制中', 3: '已隐藏' })[props.video.status])
 
 function onCardClick() {
+  if (statusLabel.value) return
   router.push(`/video/${props.video.videoId}`)
 }
 </script>
 
 <template>
-  <article class="video-card" @click="onCardClick">
+  <article class="video-card" :class="{ 'video-card--inactive': statusLabel }" @click="onCardClick">
     <!-- 封面：有图显示图；没图（cover 为空，比如上传没选封面）显示占位块 -->
     <div class="video-card__cover">
       <img
@@ -35,7 +38,7 @@ function onCardClick() {
           <BaseIcon name="play" :size="12" />
           {{ formatCount(video.playCount) }}
         </span>
-        <span class="video-card__duration">{{ formatDuration(video.duration) }}</span>
+        <span class="video-card__duration">{{ statusLabel || formatDuration(video.duration) }}</span>
       </div>
     </div>
 
@@ -60,6 +63,10 @@ function onCardClick() {
   display: flex;
   flex-direction: column;
   cursor: pointer;
+}
+
+.video-card--inactive {
+  cursor: default;
 }
 
 /* ---------- 封面 ---------- */
@@ -103,7 +110,7 @@ function onCardClick() {
   max-width: 90%;
 }
 
-.video-card:hover .video-card__cover-img {
+.video-card:not(.video-card--inactive):hover .video-card__cover-img {
   transform: scale(1.04);
 }
 

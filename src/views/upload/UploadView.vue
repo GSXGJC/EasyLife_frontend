@@ -127,7 +127,8 @@ async function handleSubmit() {
     fd.append('category', form.category)
     fd.append('duration', form.duration || 0)
     await publishVideo(fd)
-    router.push('/home')
+    // 后台压制完成前首页还看不到，先回到「我的投稿」查看状态。
+    router.push('/profile')
   } catch (err) {
     errorMessage.value = err?.message || '发布失败，请重试'
   } finally {
@@ -189,8 +190,9 @@ async function handleSubmit() {
         <span class="upload-form__label">封面</span>
         <label class="upload-form__file">
           <span>{{ form.coverFile ? form.coverFile.name : '选择封面图片（选填）' }}</span>
-          <input type="file" accept="image/*" @change="onCoverChange" />
+          <input type="file" accept=".jpg,.jpeg,.png,.webp,.gif,.avif" @change="onCoverChange" />
         </label>
+        <p class="upload-form__hint">不选封面时，系统会自动截取视频中间画面。</p>
       </div>
 
       <p v-if="errorMessage" class="upload-form__error">{{ errorMessage }}</p>

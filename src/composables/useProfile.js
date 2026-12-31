@@ -82,6 +82,25 @@ export function useProfile(publicId) {
     }
   }
 
+  // 仅在有投稿压制时刷新这一份列表。切账号或离开页面时停止轮询。
+  watch(myVideos, (videos, previous, onCleanup) => {
+    if (!videos.some(video => video.status === 1)) return
+    let active = true
+    let timer = setTimeout(refresh, 5000)
+    async function refresh() {
+      try {
+        const updated = await getMyVideos()
+        if (active) myVideos.value = updated
+      } catch {
+        if (active) timer = setTimeout(refresh, 10000)
+      }
+    }
+    onCleanup(() => {
+      active = false
+      clearTimeout(timer)
+    })
+  })
+
   watch([targetId, isMine], () => {
     version++
     remote.value = {}
